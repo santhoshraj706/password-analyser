@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Password Analyser — Strength &amp; Breach Check</title>
+    <meta name="description" content="Analyse your password strength and check if it has been exposed in data breaches using the HaveIBeenPwned API." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+    <!-- Animated background orbs -->
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+
+    <main class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header__icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+            </div>
+            <h1 class="header__title">Password Analyser</h1>
+            <p class="header__subtitle">Check strength &amp; breach exposure instantly</p>
+        </header>
+
+        <!-- Input card -->
+        <section class="card card--input" id="input-section">
+            <label class="input-label" for="password-input">Enter your password</label>
+            <div class="input-wrapper">
+                <input
+                    type="password"
+                    id="password-input"
+                    class="password-input"
+                    placeholder="Type or paste your password…"
+                    autocomplete="off"
+                    spellcheck="false"
+                />
+                <button type="button" class="toggle-btn" id="toggle-visibility" aria-label="Toggle password visibility">
+                    <!-- eye icon -->
+                    <svg id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <!-- eye-off icon (hidden by default) -->
+                    <svg id="icon-eye-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+            </div>
+            <button class="analyse-btn" id="analyse-btn">
+                <span class="analyse-btn__text">Analyse Password</span>
+                <span class="analyse-btn__loader hidden" id="loader"></span>
+            </button>
+            <p class="privacy-note">🔒 Your password is analysed securely. Only a partial hash is sent to check breaches.</p>
+        </section>
+
+        <!-- Error -->
+        <div class="error-toast hidden" id="error-toast"></div>
+
+        <!-- Results -->
+        <section class="results hidden" id="results">
+            <!-- Strength -->
+            <div class="card card--strength">
+                <h2 class="card__title">Strength Score</h2>
+                <div class="score-ring-wrapper">
+                    <svg class="score-ring" viewBox="0 0 120 120">
+                        <circle class="score-ring__bg" cx="60" cy="60" r="52" />
+                        <circle class="score-ring__fill" id="score-fill" cx="60" cy="60" r="52" />
+                    </svg>
+                    <div class="score-ring__value">
+                        <span class="score-number" id="score-number">0</span>
+                        <span class="score-label" id="score-label">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Criteria -->
+            <div class="card card--criteria">
+                <h2 class="card__title">Criteria Checklist</h2>
+                <ul class="criteria-list" id="criteria-list"></ul>
+            </div>
+
+            <!-- Entropy & Crack Time -->
+            <div class="card card--stats">
+                <h2 class="card__title">Statistics</h2>
+                <div class="stat-grid">
+                    <div class="stat">
+                        <span class="stat__label">Entropy</span>
+                        <span class="stat__value" id="stat-entropy">—</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat__label">Est. Crack Time</span>
+                        <span class="stat__value" id="stat-crack">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Breach -->
+            <div class="card card--breach" id="breach-card">
+                <h2 class="card__title">Breach Check</h2>
+                <p class="breach-status" id="breach-status">—</p>
+                <p class="breach-sub" id="breach-sub"></p>
+            </div>
+
+            <!-- Suggestions -->
+            <div class="card card--suggestions">
+                <h2 class="card__title">Suggestions</h2>
+                <ul class="suggestions-list" id="suggestions-list"></ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Powered by <a href="https://haveibeenpwned.com/API/v3#PwnedPasswords" target="_blank" rel="noopener">HaveIBeenPwned</a> &middot; No passwords are stored</p>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
