@@ -13,9 +13,6 @@ from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
 
 COMMON_PASSWORDS = {
     "password", "123456", "12345678", "qwerty", "abc123", "monkey", "master",
@@ -25,11 +22,11 @@ COMMON_PASSWORDS = {
 }
 
 COMMON_PATTERNS = [
-    r"(.)\1{2,}",            # repeated chars  aaa
-    r"(012|123|234|345|456|567|678|789|890)",  # sequential digits
+    r"(.)\1{2,}",           
+    r"(012|123|234|345|456|567|678|789|890)",  
     r"(abc|bcd|cde|def|efg|fgh|ghi|hij|ijk|jkl|klm|lmn|mno|nop|"
-    r"opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz)",  # sequential letters
-    r"(qwerty|asdf|zxcv|wasd)",  # keyboard patterns
+    r"opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz)",  
+    r"(qwerty|asdf|zxcv|wasd)", 
 ]
 
 
@@ -97,7 +94,7 @@ def analyse_password(password: str) -> dict:
     """Return a full analysis dict for the given password."""
     length = len(password)
 
-    # Criteria ----------------------------------------------------------------
+    
     has_lower = bool(re.search(r"[a-z]", password))
     has_upper = bool(re.search(r"[A-Z]", password))
     has_digit = bool(re.search(r"\d", password))
@@ -117,7 +114,7 @@ def analyse_password(password: str) -> dict:
         {"label": "No obvious patterns",         "met": not has_pattern},
     ]
 
-    # Score (0-100) -----------------------------------------------------------
+   
     score = 0
     if length >= 8:
         score += 15
@@ -138,16 +135,16 @@ def analyse_password(password: str) -> dict:
     if not has_pattern:
         score += 10
 
-    # Cap at 100
+   
     score = min(score, 100)
 
-    # Penalise very short passwords
+   
     if length < 4:
         score = min(score, 10)
     elif length < 6:
         score = min(score, 25)
 
-    # Label
+   
     if score >= 90:
         label = "Very Strong"
     elif score >= 70:
@@ -159,10 +156,10 @@ def analyse_password(password: str) -> dict:
     else:
         label = "Weak"
 
-    # Entropy
+    
     ent = _entropy(password)
 
-    # Suggestions -------------------------------------------------------------
+   
     suggestions = []
     if length < 12:
         suggestions.append("Use at least 12 characters for better security.")
@@ -191,9 +188,7 @@ def analyse_password(password: str) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
-# HaveIBeenPwned — k-Anonymity check
-# ---------------------------------------------------------------------------
+
 
 def check_breach(password: str) -> int:
     """
@@ -212,7 +207,7 @@ def check_breach(password: str) -> int:
         )
         resp.raise_for_status()
     except requests.RequestException:
-        return -1  # API unreachable — we'll handle this in the response
+        return -1  
 
     for line in resp.text.splitlines():
         h, count = line.split(":")
@@ -221,9 +216,6 @@ def check_breach(password: str) -> int:
     return 0
 
 
-# ---------------------------------------------------------------------------
-# Routes
-# ---------------------------------------------------------------------------
 
 @app.route("/")
 def index():
@@ -260,6 +252,6 @@ def analyze():
     return jsonify(result)
 
 
-# ---------------------------------------------------------------------------
+
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
