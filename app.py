@@ -191,11 +191,7 @@ def analyse_password(password: str) -> dict:
 
 
 def check_breach(password: str) -> int:
-    """
-    Check if *password* appears in known data breaches via the
-    HaveIBeenPwned Passwords API using the k-anonymity model.
-    Returns the number of times the password has been seen (0 = safe).
-    """
+    
     sha1 = hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
     prefix, suffix = sha1[:5], sha1[5:]
 
@@ -242,7 +238,7 @@ def analyze():
         result["breach_status"] = (
             f"⚠️ Found {breach_count:,} time(s) in data breaches! Change it immediately."
         )
-        # Penalise score for breached passwords
+        
         result["score"] = max(0, result["score"] - 30)
         if result["score"] < 30:
             result["label"] = "Weak"
